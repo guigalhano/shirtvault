@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shirt collection</title>
+<meta name="claude:search" content="A personal catalog of a football shirt collection, sorted into categories such as national teams, goalkeeper shirts, single clubs and other clubs. Club categories show the shirts season by season on a timeline; the rest show where they come from on a world map you can zoom and click. Each shirt has its own record with photos, kit details, condition, price and a Hyfe upload status, and the whole collection can be exported as JSON or CSV. Like a kit-room inventory or a jersey collector's database.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1020);--ink:light-dark(#0f1728,#e8edf7);--mute:light-dark(#566076,#9aa6bd);--line:light-dark(#e2e6ee,#1e2940);--card:light-dark(#f3f5f9,#111a2d);--land:light-dark(#dde3ee,#1b2640);--blue:light-dark(#1238a8,#3f6bea);--band:light-dark(#1238a8,#0d2471);--red:light-dark(#d6002a,#ff4d61);--green:light-dark(#007a3d,#2cc06f);--hd:'Barlow Condensed','Arial Narrow',sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--hd);line-height:1.05;margin:0;font-weight:800}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:8px;min-height:44px;padding:0 16px;font-weight:600}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,28px)}
+.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;padding:22px 0 0}
+.top .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:clamp(36px,6vw,52px);text-transform:none}
+.top p{margin:4px 0 0;opacity:.82;font-size:15px}
+.stats{display:flex;gap:26px;flex-wrap:wrap}
+.stats div{font-family:var(--hd);font-size:34px;font-weight:800;line-height:1}
+.stats span{display:block;font:500 13px Barlow,sans-serif;opacity:.8;margin-top:4px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:#fff;color:#0d2471}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff}
+.btn.red{background:var(--red);color:#fff}
+.tabs{display:flex;gap:4px;margin-top:20px;padding-bottom:0}
+.tabs a{flex:none;color:#fff;text-decoration:none;font:700 17px var(--hd);letter-spacing:.01em;padding:12px 14px 13px;border-radius:10px 10px 0 0;opacity:.78;display:flex;gap:8px;align-items:center}
+.tabs a b{font:600 12px Barlow,sans-serif;background:rgba(255,255,255,.18);border-radius:20px;padding:1px 8px}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink);opacity:1}
+.tabs a[aria-current=page] b{background:var(--card)}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div>
+      <h1>Shirt collection</h1>
+      <p>Every shirt, by country and by season.</p>
+    </div>
+    <div class="stats">
+      <div id="sTotal">–<span>shirts</span></div>
+      <div id="sCountries">–<span>countries</span></div>
+      <div id="sGk">–<span>GK shirts</span></div>
+      <div id="sHyfe">–<span>on Hyfe</span></div>
+    </div>
+    <div class="acts">
+      <button class="btn red" id="addBtn" hidden>+ Add shirt</button>
+      <button class="btn ghost" id="expBtn">Export</button>
+      <button class="btn ghost" id="impBtn" hidden>Import</button>
+      <input type="file" id="impFile" accept="application/json,.json" hidden>
+    </div>
+  </div>
+  <div class="wrap"><nav class="tabs scroll" id="tabs" aria-label="Categories"></nav></div>
+</header>
+
+<style>
+main{padding:26px 0 60px}
+.head{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.head h2{font-size:clamp(32px,4.4vw,46px)}
+.head p{margin:2px 0 0;color:var(--mute)}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools input,.tools select{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 12px;font-size:16px}
+.tools input{width:min(240px,100%)}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--red);color:#fff;border-radius:30px;padding:0 6px 0 14px;font-weight:600;min-height:36px;font-size:14px}
+.chip button{background:rgba(255,255,255,.22);color:#fff;min-height:28px;padding:0 10px;border-radius:30px}
+</style>
+<main class="wrap">
+  <div class="head">
+    <div><h2 id="vTitle">All shirts</h2><p id="vSub"></p></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search team, player, season…" aria-label="Search">
+      <select id="fHyfe" aria-label="Hyfe status"><option value="">Hyfe: any</option><option value="Not yet">Not on Hyfe yet</option><option value="Uploaded">On Hyfe</option></select>
+      <select id="sort" aria-label="Sort"><option value="team">Team A–Z</option><option value="season">Season, newest</option><option value="added">Recently added</option></select>
+    </div>
+  </div>
+
+<style>
+.mapbox{position:relative;background:var(--card);border-radius:14px;overflow:hidden;margin-bottom:12px}
+#map{min-height:240px}
+#map svg{display:block;touch-action:none;cursor:grab}
+#map path.c{fill:var(--land);stroke:var(--bg);stroke-width:.5;transition:fill .15s}
+#map path.c.has{fill:var(--blue)}
+#map path.c.sel{fill:var(--red)!important;fill-opacity:1!important}
+#map path.c:hover{stroke:var(--ink)}
+#map circle{fill:var(--red);stroke:#fff;cursor:pointer}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:8px;font-size:14px;max-width:260px;line-height:1.35}
+.tip b{font-family:var(--hd);font-size:18px;display:block}
+.mapctl{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.mapctl button{background:var(--bg);color:var(--ink);border:1px solid var(--line);min-width:44px;padding:0 12px}
+.mapmsg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+.selrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px;min-height:36px}
+</style>
+  <section id="mapView">
+    <div class="mapbox">
+      <div id="map" role="img" aria-label="World map of shirts by country"></div>
+      <div class="mapmsg" id="mapMsg">Loading map…</div>
+      <div class="mapctl"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zReset">Reset</button></div>
+      <div class="tip" id="tip" hidden></div>
+    </div>
+    <div class="selrow" id="selRow"><span class="note" style="margin:0">Click a country to see its shirts. Drag and scroll to zoom into small nations.</span></div>
+  </section>
+
+<style>
+.tl{position:relative;padding-left:clamp(84px,12vw,130px)}
+.tl::before{content:"";position:absolute;left:clamp(66px,10vw,108px);top:6px;bottom:6px;width:3px;background:var(--line);border-radius:3px}
+.yr{position:relative;margin-bottom:22px}
+.yr h3{position:absolute;left:calc(-1*clamp(84px,12vw,130px));width:clamp(58px,9vw,96px);text-align:right;font-size:clamp(22px,3vw,30px);top:4px}
+.yr::before{content:"";position:absolute;left:calc(-1*clamp(84px,12vw,130px) + clamp(66px,10vw,108px) - 5px);top:12px;width:13px;height:13px;border-radius:50%;background:var(--tc,var(--blue));box-shadow:0 0 0 4px var(--bg)}
+.yr .row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.yr .row .card{flex:0 0 clamp(150px,22vw,190px);scroll-snap-align:start}
+</style>
+  <section id="tlView" hidden><div class="tl" id="tl"></div></section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:14px}
+.card{background:var(--card);border-radius:12px;overflow:hidden;text-align:left;padding:0;min-height:0;display:flex;flex-direction:column;font-weight:400;border:1px solid transparent}
+.card:hover{border-color:var(--line)}
+.card .ph{aspect-ratio:1;display:grid;place-items:center;background:light-dark(#e9edf4,#0d1526);position:relative}
+.card .ph img{width:100%;height:100%;object-fit:cover}
+.card .ph svg{width:70%;height:70%}
+.card .bd{padding:10px 12px 12px}
+.card h4{margin:0;font:700 18px/1.15 var(--hd)}
+.card small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.tags{position:absolute;left:8px;top:8px;display:flex;gap:4px;flex-wrap:wrap}
+.tag{font:600 11px Barlow,sans-serif;padding:2px 8px;border-radius:20px;background:var(--ink);color:var(--bg)}
+.tag.gk{background:var(--red);color:#fff}
+.tag.hy{background:var(--green);color:#fff}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:36px 20px;text-align:center;color:var(--mute)}
+.empty button{margin-top:12px;background:var(--blue);color:#fff}
+</style>
+  <section><div class="grid" id="grid"></div></section>
+</main>
+
+<style>
+dialog{border:0;border-radius:16px;padding:0;width:min(760px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(5,10,25,.55)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;background:var(--band);color:#fff;position:sticky;top:0;z-index:2}
+.dh h3{font-size:28px}
+.dh button{background:rgba(255,255,255,.16);color:#fff;min-width:44px;padding:0}
+.db{padding:18px 20px 20px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr));gap:12px 14px}
+.fg label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
+.fg label.full{grid-column:1/-1}
+.sech{grid-column:1/-1;margin-top:6px;border-bottom:2px solid var(--blue);padding-bottom:4px}
+.sech:not(:first-child){margin-top:18px}
+.sech h4{margin:0;font:800 22px/1.1 var(--hd)}
+.sech span{font-size:13px;color:var(--mute)}
+.fg label.ck{flex-direction:row;align-items:center;gap:10px;font-size:16px;color:var(--ink);min-height:44px;margin-top:18px}
+.fg input:not([type=checkbox]):not([type=color]),.fg select,.fg textarea{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);font-size:16px;font-weight:400;color:var(--ink)}
+.fg input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
+.fg input[type=color]{width:100%;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:3px}
+.fg textarea{min-height:90px;resize:vertical}
+.photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.photos figure{margin:0;position:relative;width:96px;height:96px;border-radius:10px;overflow:hidden;background:var(--card)}
+.photos img{width:100%;height:100%;object-fit:cover}
+.photos figure button{position:absolute;right:4px;top:4px;min-height:28px;min-width:28px;padding:0;background:rgba(0,0,0,.6);color:#fff;border-radius:50%}
+.upl{display:grid;place-items:center;width:96px;height:96px;border:2px dashed var(--line);border-radius:10px;color:var(--mute);font-size:13px;text-align:center;cursor:pointer;font-weight:600}
+.foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.foot .pri{background:var(--blue);color:#fff}
+.foot .sec{background:var(--card)}
+.foot .del{background:transparent;color:var(--red);margin-right:auto}
+.err{color:var(--red);font-weight:600;font-size:14px;margin:10px 0 0}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;border-radius:12px;margin-bottom:16px;background:var(--card)}
+.gal>*{flex:0 0 100%;scroll-snap-align:start;aspect-ratio:4/3;display:grid;place-items:center}
+.gal img{width:100%;height:100%;object-fit:contain}
+.gal svg{width:52%;height:72%}
+.dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(180px,100%),1fr));gap:12px 18px;margin:0}
+.dl div{border-top:1px solid var(--line);padding-top:6px}
+.dl dt{font-size:12px;color:var(--mute);font-weight:600}
+.dl dd{margin:0;overflow-wrap:anywhere}
+.dl .full{grid-column:1/-1}
+</style>
+<dialog id="dForm" aria-labelledby="fTitle">
+  <form id="form" method="dialog" novalidate>
+    <div class="dh"><h3 id="fTitle">Add shirt</h3><button type="button" id="fClose" aria-label="Close">✕</button></div>
+    <div class="db">
+      <div class="fg" id="fields"></div>
+      <div style="margin-top:16px">
+        <div style="font-size:13px;font-weight:600;color:var(--mute)">Photos</div>
+        <div class="photos" id="fPhotos"></div>
+        <input type="file" id="photoIn" accept="image/*" multiple hidden>
+      </div>
+      <p class="err" id="fErr" hidden></p>
+      <div class="foot">
+        <button type="button" class="sec" id="fCancel">Cancel</button>
+        <button type="submit" class="pri" id="fSave">Save shirt</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dView" aria-labelledby="vName">
+  <div class="dh"><h3 id="vName"></h3><button type="button" id="vClose" aria-label="Close">✕</button></div>
+  <div class="db">
+    <div class="gal" id="vGal"></div>
+    <dl class="dl" id="vDl"></dl>
+    <p class="err" id="vMsg" hidden style="color:var(--green)"></p>
+    <textarea id="vCopy" hidden readonly style="width:100%;min-height:160px;margin-top:12px;font-size:14px"></textarea>
+    <div class="foot">
+      <button type="button" class="del" id="vDel" hidden>Delete</button>
+      <a id="vHyfe" class="sec" hidden target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;background:var(--card);color:var(--ink);text-decoration:none;font-weight:600">Open on Hyfe</a>
+      <button type="button" class="sec" id="vCopyBtn">Copy for Hyfe</button>
+      <button type="button" class="pri" id="vEdit" hidden>Edit</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dConfirm" aria-labelledby="cT" style="width:min(420px,calc(100vw - 24px))">
+  <div class="db">
+    <h3 id="cT" style="font-size:26px">Delete this shirt?</h3>
+    <p id="cP" style="color:var(--mute)">Its record and photos are removed for good.</p>
+    <div class="foot"><button type="button" class="sec" id="cNo">Keep it</button><button type="button" class="pri" id="cYes" style="background:var(--red)">Delete</button></div>
+  </div>
+</dialog>
+
+<dialog id="dExport" aria-labelledby="eT" style="width:min(460px,calc(100vw - 24px))">
+  <div class="db">
+    <h3 id="eT" style="font-size:26px">Export your collection</h3>
+    <p style="color:var(--mute)">Keep your own copy, or use the CSV to fill in Hyfe and spreadsheets.</p>
+    <p class="err" id="eMsg" hidden></p>
+    <div class="foot"><button type="button" class="sec" id="eNo">Close</button><button type="button" class="sec" id="eCsv">CSV file</button><button type="button" class="pri" id="eJson">JSON backup</button></div>
+  </div>
+</dialog>
+
+<datalist id="countries"></datalist>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const CATS=[
+  {id:'all',name:'All shirts',view:'map',sub:'The whole collection on the map.'},
+  {id:'national',name:'National teams',view:'map',sub:'National team shirts by country.'},
+  {id:'gk',name:'GK shirts',view:'map',sub:'Goalkeeper shirts from every category.'},
+  {id:'cruzeiro',name:'Cruzeiro',view:'timeline',sub:'Season by season, newest first.',c1:'#0033a0',c2:'#ffffff',country:'Brazil',league:'Brasileirão'},
+  {id:'wanderers',name:'Santiago Wanderers',view:'timeline',sub:'Season by season, newest first.',c1:'#00843d',c2:'#ffffff',country:'Chile',league:'Primera División'},
+  {id:'abreu',name:'Loco Abreu',view:'map',sub:'Shirts from Loco Abreu\u2019s clubs around the world.'},
+  {id:'pioneers',name:'Club of Pioneers',view:'map',sub:'The oldest clubs of each country.'},
+  {id:'other',name:'Other clubs',view:'map',sub:'Every other club in the collection.'}
+];
+const REAL=CATS.filter(c=>c.id!=='all'&&c.id!=='gk');
+const catName=id=>(CATS.find(c=>c.id===id)||{}).name||'';
+
+const F=[
+  ['_h1','Hyfe details','head',{sub:'Same fields, same order as Hyfe, so you can copy them straight across.'}],
+  ['team','Club','text',{req:1,ph:'Cruzeiro'}],
+  ['squad','Team','text',{ph:'First team, Women, U20…',opts:['First team','Women','Reserves','U23','U20','U17']}],
+  ['league','League','text',{ph:'Brasileirão, Primera B…'}],
+  ['number','Flock number','text',{ph:'#'}],
+  ['player','Flock surname','text',{ph:'Surname'}],
+  ['season','Season','text',{ph:'2009 or 2013/14'}],
+  ['kit','Style','text',{opts:['Home','Away','Third','Fourth','Goalkeeper','Training','Pre-match','Special']}],
+  ['feature','Feature','text',{opts:['Short sleeve','Long sleeve','Special edition','Anniversary','Commemorative','Cup final']}],
+  ['version','Version','text',{opts:['Fan / replica','Player / authentic','Match-issued','Match-worn']}],
+  ['patch','Patch','text',{ph:'Libertadores, league badge…'}],
+  ['manufacturer','Supplier','text',{ph:'Topper, Penalty, Adidas…'}],
+  ['sponsor','Sponsor','text'],
+  ['color1','Colour 1','color'],
+  ['color2','Colour 2','color'],
+  ['color3','Colour 3','color'],
+  ['trading','Trading','text',{opts:['Not for trade','For trade','For sale']}],
+  ['_h2','For this page','head',{sub:'Your own catalog details.'}],
+  ['category','Category','select',REAL.map(c=>[c.id,c.name])],
+  ['gk','Goalkeeper shirt','check'],
+  ['country','Country','text',{list:'countries',ph:'Brazil, England…'}],
+  ['city','City','text'],
+  ['size','Size','select',['','XS','S','M','L','XL','XXL','XXXL','Kids','Other']],
+  ['condition','Condition','select',['','New with tags','Excellent','Very good','Good','Fair','Poor']],
+  ['signed','Signed','check'],
+  ['acquired','Date acquired','date'],
+  ['source','Where from','text',{ph:'Club store, eBay, swap…'}],
+  ['price','Price paid','text',{ph:'CLP 45.000'}],
+  ['hyfe','On Hyfe','select',['Not yet','Uploaded']],
+  ['hyfeUrl','Hyfe link','url',{ph:'https://app.hyfe.digital/…'}],
+  ['notes','Notes','textarea',{full:1}]
+];
+const FF=F.filter(f=>f[2]!=='head');
+
+/* ---------- country names ---------- */
+const ALIAS={'england':'United Kingdom','scotland':'United Kingdom','wales':'United Kingdom','northern ireland':'United Kingdom','great britain':'United Kingdom','uk':'United Kingdom','usa':'United States of America','united states':'United States of America','us':'United States of America','bosnia and herzegovina':'Bosnia and Herz.','czech republic':'Czechia','ivory coast':"Côte d'Ivoire",'cote d\'ivoire':"Côte d'Ivoire",'north macedonia':'Macedonia','dr congo':'Dem. Rep. Congo','democratic republic of the congo':'Dem. Rep. Congo','dominican republic':'Dominican Rep.','faroe islands':'Faeroe Is.','equatorial guinea':'Eq. Guinea','central african republic':'Central African Rep.','south sudan':'S. Sudan','cape verde':'Cabo Verde','eswatini':'eSwatini','swaziland':'eSwatini','korea republic':'South Korea','korea':'South Korea','korea dpr':'North Korea','türkiye':'Turkey','turkiye':'Turkey','holland':'Netherlands','the netherlands':'Netherlands','republic of ireland':'Ireland','antigua and barbuda':'Antigua and Barb.','saint kitts and nevis':'St. Kitts and Nevis','saint vincent and the grenadines':'St. Vin. and Gren.','sao tome and principe':'São Tomé and Principe','brasil':'Brazil','méxico':'Mexico','perú':'Peru','españa':'Spain','alemania':'Germany','italia':'Italy','inglaterra':'United Kingdom','escocia':'United Kingdom','francia':'France','estados unidos':'United States of America','japón':'Japan'};
+const FRIENDLY=['England','Scotland','Wales','Northern Ireland','United States','Bosnia and Herzegovina','Ivory Coast','North Macedonia','DR Congo','Dominican Republic','Faroe Islands','Republic of Ireland','Czech Republic','South Sudan','Cape Verde'];
+let NAMES={};
+const mapName=c=>{if(!c)return null;const k=c.trim().toLowerCase();return ALIAS[k]||NAMES[k]||null};
+
+/* ---------- state ---------- */
+let shirts=[],loaded=false,db=null,assets=null,downloads=null,canEdit=false;
+let route='all',selCountry=null;
+const prefs=(()=>{try{return JSON.parse(localStorage.getItem('shirtPrefs')||'{}')}catch(e){return {}}})();
+$('#sort').value=prefs.sort||'team';
+const savePrefs=()=>{try{localStorage.setItem('shirtPrefs',JSON.stringify({sort:$('#sort').value}))}catch(e){}};
+
+/* ---------- shirt drawing ---------- */
+function shirtSvg(s){
+  const a=/^#[0-9a-f]{6}$/i.test(s.color1||'')?s.color1:'#1238a8';
+  const b=/^#[0-9a-f]{6}$/i.test(s.color2||'')?s.color2:'#ffffff';
+  const long=/long/i.test(s.feature||'')||s.sleeves==='Long';
+  const c3=/^#[0-9a-f]{6}$/i.test(s.color3||'')?s.color3:b;
+  const L=long?'M30 12 L8 30 L4 74 L16 76 L22 40 L28 35 Z':'M30 12 L10 26 L18 40 L28 35 Z';
+  const R=long?'M70 12 L92 30 L96 74 L84 76 L78 40 L72 35 Z':'M70 12 L90 26 L82 40 L72 35 Z';
+  const num=esc(String(s.number||'').slice(0,3));
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 12 L42 8 Q50 15 58 8 L70 12 L72 35 L72 92 L28 92 L28 35 Z" fill="${a}" stroke="rgba(0,0,0,.25)" stroke-width="1"/><path d="${L}" fill="${b}" stroke="rgba(0,0,0,.25)"/><path d="${R}" fill="${b}" stroke="rgba(0,0,0,.25)"/><path d="M42 8 Q50 15 58 8" fill="none" stroke="${b}" stroke-width="3"/>${num?`<text x="50" y="66" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="28" fill="${c3}" stroke="rgba(0,0,0,.2)" stroke-width=".6">${num}</text>`:''}</svg>`;
+}
+const photoUrl=p=>'/_blob/'+encodeURIComponent(p.id);
+
+/* ---------- derived ---------- */
+function seasonKey(s){const t=String(s||'');let m=t.match(/(\d{4})/);if(m)return +m[1];m=t.match(/^(\d{2})(\D|$)/);if(m){const y=+m[1];return y>40?1900+y:2000+y}return -1}
+function inRoute(s,r){return r==='all'?true:r==='gk'?!!s.gk:s.category===r}
+function matches(s){
+  const q=$('#q').value.trim().toLowerCase(),h=$('#fHyfe').value;
+  if(h&&(s.hyfe||'Not yet')!==h)return false;
+  if(!q)return true;
+  return ['team','squad','league','season','player','number','country','city','manufacturer','sponsor','patch','feature','notes','kit'].some(k=>String(s[k]||'').toLowerCase().includes(q));
+}
+function sorted(list){
+  const k=$('#sort').value;
+  return list.slice().sort((a,b)=>k==='season'?seasonKey(b.season)-seasonKey(a.season)||String(a.team).localeCompare(b.team):k==='added'?(b.created||0)-(a.created||0):String(a.team||'').localeCompare(b.team||'')||seasonKey(b.season)-seasonKey(a.season));
+}
+const routeList=()=>shirts.filter(s=>inRoute(s,route)&&matches(s));
+
+/* ---------- render ---------- */
+function card(s){
+  const ph=s.photos&&s.photos[0]?`<img src="${photoUrl(s.photos[0])}" alt="" loading="lazy">`:shirtSvg(s);
+  const meta=[s.season,s.kit,s.player&&(s.player+(s.number?' #'+s.number:''))].filter(Boolean).map(esc).join(' · ');
+  return `<button class="card" data-id="${esc(s.id)}"><div class="ph">${ph}<div class="tags">${s.gk?'<span class="tag gk">GK</span>':''}${s.hyfe==='Uploaded'?'<span class="tag hy">Hyfe</span>':''}</div></div><div class="bd"><h4>${esc(s.team||'Untitled')}</h4><small>${meta||'&nbsp;'}</small></div></button>`;
+}
+function emptyBox(msg){return `<div class="empty" style="grid-column:1/-1"><div style="font:700 22px var(--hd);color:var(--ink)">${msg}</div>${canEdit?`<button data-add="1">+ Add a shirt</button>`:''}</div>`}
+
+function renderTabs(){
+  $('#tabs').innerHTML=CATS.map(c=>{const n=shirts.filter(s=>inRoute(s,c.id)).length;return `<a href="#${c.id}" ${c.id===route?'aria-current="page"':''}>${esc(c.name)} <b>${loaded?n:'·'}</b></a>`}).join('');
+}
+function renderStats(){
+  const cs=new Set(shirts.map(s=>mapName(s.country)||(s.country||'').trim()).filter(Boolean));
+  const set=(id,v,l)=>{$(id).innerHTML=`${v}<span>${l}</span>`};
+  set('#sTotal',shirts.length,'shirts');set('#sCountries',cs.size,'countries');
+  set('#sGk',shirts.filter(s=>s.gk).length,'GK shirts');set('#sHyfe',shirts.filter(s=>s.hyfe==='Uploaded').length,'on Hyfe');
+}
+function render(){
+  const c=CATS.find(x=>x.id===route)||CATS[0];
+  $('#vTitle').textContent=c.name;
+  renderTabs();renderStats();
+  const isTl=c.view==='timeline';
+  $('#mapView').hidden=isTl;$('#tlView').hidden=!isTl;
+  const list=routeList();
+  if(!loaded){$('#vSub').textContent='Loading your collection…';$('#grid').innerHTML='';$('#tl').innerHTML='';recolor();return}
+  $('#vSub').textContent=`${list.length} shirt${list.length===1?'':'s'} · ${c.sub}`;
+  if(isTl){
+    $('#grid').innerHTML='';
+    const groups=new Map();
+    list.slice().sort((a,b)=>seasonKey(b.season)-seasonKey(a.season)||String(a.season).localeCompare(String(b.season))).forEach(s=>{const k=(s.season||'').trim()||'No season';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(s)});
+    if(!groups.size){$('#tl').innerHTML=`<div class="grid">${emptyBox(shirts.some(s=>inRoute(s,route))?'No shirts match the filters.':`No ${esc(c.name)} shirts yet.`)}</div>`;$('#tl').style.paddingLeft='0';return}
+    $('#tl').style.paddingLeft='';
+    $('#tl').innerHTML=[...groups].map(([k,arr])=>`<div class="yr" style="--tc:${route==='wanderers'?'var(--green)':'var(--blue)'}"><h3>${esc(k)}</h3><div class="row">${arr.map(card).join('')}</div></div>`).join('');
+  }else{
+    $('#tl').innerHTML='';
+    const shown=sorted(selCountry?list.filter(s=>mapName(s.country)===selCountry):list);
+    $('#grid').innerHTML=shown.length?shown.map(card).join(''):emptyBox(selCountry?`No shirts from ${esc(selCountry)} here.`:shirts.some(s=>inRoute(s,route))?'No shirts match the filters.':`No ${esc(c.name)} shirts yet.`);
+    const noMap=list.filter(s=>!mapName(s.country)).length;
+    $('#selRow').innerHTML=(selCountry?`<span class="chip">${esc(selCountry)} · ${shown.length}<button id="clrSel" aria-label="Show all countries">✕</button></span>`:`<span class="note" style="margin:0">Click a country to see its shirts. Drag and scroll to zoom into small nations.</span>`)+(noMap?`<span class="note" style="margin:0">${noMap} shirt${noMap>1?'s':''} without a country the map knows.</span>`:'');
+    recolor();
+  }
+}
+
+/* ---------- map ---------- */
+let feat=[],svg=null,gz=null,zoom=null,pathGen=null,mapW=0;
+async function loadMap(){
+  try{
+    const r=await fetch('countries.json');const t=await r.json();
+    feat=topojson.feature(t,t.objects.countries).features.filter(f=>f.properties.name!=='Antarctica');
+    feat.forEach(f=>{NAMES[f.properties.name.toLowerCase()]=f.properties.name});
+    $('#countries').innerHTML=[...new Set([...feat.map(f=>f.properties.name),...FRIENDLY])].sort().map(n=>`<option value="${esc(n)}">`).join('');
+    $('#mapMsg').hidden=true;
+    drawMap();new ResizeObserver(()=>{if($('#map').clientWidth!==mapW)drawMap()}).observe($('#map'));
+    render();
+  }catch(e){$('#mapMsg').textContent='The map could not load.'}
+}
+function drawMap(){
+  const box=$('#map');const w=box.clientWidth;if(!w||!feat.length)return;mapW=w;
+  const h=Math.round(Math.max(240,Math.min(w*.5,560)));
+  box.innerHTML='';
+  svg=d3.select(box).append('svg').attr('width',w).attr('height',h).attr('viewBox',`0 0 ${w} ${h}`);
+  const proj=d3.geoNaturalEarth1().fitExtent([[8,8],[w-8,h-8]],{type:'FeatureCollection',features:feat});
+  pathGen=d3.geoPath(proj);
+  gz=svg.append('g');
+  gz.selectAll('path').data(feat).join('path').attr('class','c').attr('d',pathGen)
+    .on('mousemove',(e,d)=>tip(e,d.properties.name)).on('mouseleave',()=>{$('#tip').hidden=true})
+    .on('click',(e,d)=>pick(d.properties.name));
+  gz.append('g').attr('class','dots');
+  zoom=d3.zoom().scaleExtent([1,14]).translateExtent([[0,0],[w,h]]).on('zoom',e=>{
+    gz.attr('transform',e.transform);const k=e.transform.k;
+    gz.selectAll('path.c').attr('stroke-width',.5/k);
+    gz.selectAll('circle').attr('r',d=>d.r/Math.sqrt(k)).attr('stroke-width',1.5/k);
+  });
+  svg.call(zoom);
+  recolor();
+}
+function counts(){const m=new Map();routeList().forEach(s=>{const n=mapName(s.country);if(n){if(!m.has(n))m.set(n,[]);m.get(n).push(s)}});return m}
+function recolor(){
+  if(!gz)return;
+  const m=counts();const max=Math.max(1,...[...m.values()].map(a=>a.length));
+  gz.selectAll('path.c').classed('has',d=>m.has(d.properties.name)).classed('sel',d=>d.properties.name===selCountry)
+    .attr('fill-opacity',d=>{const n=(m.get(d.properties.name)||[]).length;return n?.35+.65*Math.log(n+1)/Math.log(max+1):1});
+  const k=d3.zoomTransform(svg.node()).k;
+  const dots=feat.filter(f=>m.has(f.properties.name)&&pathGen.area(f)<90).map(f=>{const[x,y]=pathGen.centroid(f);return{name:f.properties.name,x,y,r:4+Math.sqrt(m.get(f.properties.name).length)*2}});
+  gz.select('g.dots').selectAll('circle').data(dots,d=>d.name).join('circle')
+    .attr('cx',d=>d.x).attr('cy',d=>d.y).attr('r',d=>d.r/Math.sqrt(k)).attr('stroke-width',1.5/k)
+    .on('mousemove',(e,d)=>tip(e,d.name)).on('mouseleave',()=>{$('#tip').hidden=true}).on('click',(e,d)=>pick(d.name));
+}
+function tip(e,name){
+  const arr=counts().get(name)||[];const t=$('#tip');const r=$('.mapbox').getBoundingClientRect();
+  t.innerHTML=`<b>${esc(name)}</b>${arr.length?`${arr.length} shirt${arr.length>1?'s':''}<br>${arr.slice(0,4).map(s=>esc(s.team+(s.season?' '+s.season:''))).join('<br>')}${arr.length>4?'<br>…':''}`:'No shirts yet'}`;
+  t.hidden=false;
+  const x=Math.min(e.clientX-r.left+14,r.width-t.offsetWidth-8),y=Math.min(e.clientY-r.top+14,r.height-t.offsetHeight-8);
+  t.style.left=Math.max(8,x)+'px';t.style.top=Math.max(8,y)+'px';
+}
+function pick(name){selCountry=selCountry===name?null:name;render()}
+$('#zIn').onclick=()=>svg&&svg.transition().duration(250).call(zoom.scaleBy,1.8);
+$('#zOut').onclick=()=>svg&&svg.transition().duration(250).call(zoom.scaleBy,1/1.8);
+$('#zReset').onclick=()=>svg&&svg.transition().duration(250).call(zoom.transform,d3.zoomIdentity);
+
+/* ---------- routing ---------- */
+function onHash(){const h=location.hash.slice(1);route=CATS.some(c=>c.id===h)?h:'all';selCountry=null;render()}
+addEventListener('hashchange',onHash);
+
+/* ---------- events ---------- */
+['q','fHyfe','sort'].forEach(id=>$('#'+id).addEventListener('input',()=>{savePrefs();render()}));
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.card');if(c){openView(c.dataset.id);return}
+  if(e.target.closest('[data-add]')){openForm(null,route);return}
+  if(e.target.id==='clrSel'){selCountry=null;render()}
+});
+
+/* ---------- view dialog ---------- */
+let viewId=null;
+function openView(id){
+  const s=shirts.find(x=>x.id===id);if(!s)return;viewId=id;
+  $('#vName').textContent=[s.team,s.season].filter(Boolean).join(' ');
+  $('#vGal').innerHTML=(s.photos&&s.photos.length?s.photos.map(p=>`<div><img src="${photoUrl(p)}" alt="Photo of the shirt"></div>`).join(''):`<div>${shirtSvg(s)}</div>`);
+  const rows=FF.filter(f=>!['color1','color2','color3','hyfeUrl','team','season'].includes(f[0])).map(([k,l,t,o])=>{
+    let v=s[k];if(t==='check')v=v?'Yes':'';if(k==='category')v=catName(v);if(k==='hyfe')v=v||'Not yet';
+    return v?`<div class="${o&&o.full?'full':''}"><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`:''}).join('');
+  $('#vDl').innerHTML=rows;
+  const hu=String(s.hyfeUrl||'');$('#vHyfe').hidden=!/^https:\/\//i.test(hu);if(!$('#vHyfe').hidden)$('#vHyfe').href=hu;
+  $('#vEdit').hidden=$('#vDel').hidden=!canEdit;$('#vMsg').hidden=true;$('#vCopy').hidden=true;
+  $('#dView').showModal();
+}
+$('#vClose').onclick=()=>$('#dView').close();
+$('#vEdit').onclick=()=>{$('#dView').close();openForm(viewId)};
+function hyfeText(s){
+  const flock=[s.number&&'#'+s.number,s.player].filter(Boolean).join(' ');
+  const cols=[s.color1,s.color2,s.color3].filter(c=>/^#[0-9a-f]{6}$/i.test(c||'')).map(c=>c.toUpperCase()).join(', ');
+  return [['Club',s.team],['Team',s.squad],['League',s.league],['Flock',flock],['Season',s.season],['Style',s.kit],['Feature',s.feature],['Version',s.version],['Patch',s.patch],['Supplier',s.manufacturer],['Colors',cols],['Sponsor',s.sponsor],['Trading',s.trading]].filter(r=>r[1]).map(r=>r[0]+': '+r[1]).join('\n');
+}
+$('#vCopyBtn').onclick=async()=>{
+  const s=shirts.find(x=>x.id===viewId);if(!s)return;const t=hyfeText(s);
+  try{await navigator.clipboard.writeText(t);$('#vMsg').textContent='Copied. Paste it into Hyfe when you add this shirt.';$('#vMsg').hidden=false}
+  catch(e){const ta=$('#vCopy');ta.value=t;ta.hidden=false;ta.select()}
+};
+$('#vDel').onclick=()=>$('#dConfirm').showModal();
+$('#cNo').onclick=()=>$('#dConfirm').close();
+$('#cYes').onclick=async()=>{
+  const s=shirts.find(x=>x.id===viewId);$('#dConfirm').close();$('#dView').close();if(!s||!db)return;
+  try{await db.collection('shirts').doc(s.id).delete();if(assets)for(const p of s.photos||[])try{await assets.delete(p.id)}catch(e){}}catch(e){alertBox('Could not delete: '+(e&&e.message||'try again'))}
+};
+
+/* ---------- form dialog ---------- */
+let editId=null,photos=[],newUploads=[];
+$('#fields').innerHTML=F.map(([k,l,t,o={}])=>{
+  const id='f_'+k;
+  if(t==='head')return `<div class="sech"><h4>${esc(l)}</h4><span>${esc(o.sub||'')}</span></div>`;
+  if(o.opts)return `<label>${esc(l)}<input id="${id}" type="text" list="dl_${k}" ${o.ph?`placeholder="${esc(o.ph)}"`:'placeholder="Start typing…"'} autocomplete="off"><datalist id="dl_${k}">${o.opts.map(v=>`<option value="${esc(v)}">`).join('')}</datalist></label>`;
+  if(t==='check')return `<label class="ck"><input type="checkbox" id="${id}"> ${esc(l)}</label>`;
+  let inp;
+  if(t==='select')inp=`<select id="${id}">${o.map(v=>Array.isArray(v)?`<option value="${esc(v[0])}">${esc(v[1])}</option>`:`<option value="${esc(v)}">${esc(v||'—')}</option>`).join('')}</select>`;
+  else if(t==='textarea')inp=`<textarea id="${id}"></textarea>`;
+  else inp=`<input id="${id}" type="${t}" ${o.ph?`placeholder="${esc(o.ph)}"`:''} ${o.list?`list="${o.list}"`:''} ${o.req?'required':''} autocomplete="off">`;
+  return `<label class="${o.full?'full':''}">${esc(l)}${inp}</label>`;
+}).join('');
+const fv=k=>{const e=$('#f_'+k);return e.type==='checkbox'?e.checked:e.value.trim()};
+function readForm(){const o={};FF.forEach(([k])=>o[k]=fv(k));return o}
+function fillForm(s){FF.forEach(([k,,t])=>{const e=$('#f_'+k);if(t==='check')e.checked=!!s[k];else if(t==='color')e.value=/^#[0-9a-f]{6}$/i.test(s[k]||'')?s[k]:(k==='color1'?'#1238a8':'#ffffff');else if(t==='select')e.value=s[k]??e.options[0].value;else e.value=s[k]??''})}
+function drawPhotos(){
+  $('#fPhotos').innerHTML=photos.map((p,i)=>`<figure><img src="${photoUrl(p)}" alt=""><button type="button" data-rm="${i}" aria-label="Remove photo">✕</button></figure>`).join('')+(assets?`<label class="upl" for="photoIn" tabindex="0">+ Add<br>photos</label>`:'');
+}
+function openForm(id,preset){
+  editId=id;newUploads=[];$('#fErr').hidden=true;
+  const s=id?shirts.find(x=>x.id===id):null;
+  const c=CATS.find(x=>x.id===preset);
+  fillForm(s||{category:c&&REAL.includes(c)?c.id:'other',gk:preset==='gk',color1:c&&c.c1,color2:c&&c.c2,color3:c&&c.c2,country:c&&c.country,hyfe:'Not yet',version:'Fan / replica',kit:'Home',squad:'First team'});
+  photos=s&&s.photos?s.photos.slice():[];drawPhotos();
+  $('#fTitle').textContent=s?'Edit shirt':'Add shirt';
+  $('#dForm').showModal();
+}
+$('#f_category').addEventListener('change',()=>{
+  const c=CATS.find(x=>x.id===fv('category'));if(!c||editId)return;
+  if(c.country&&!fv('country'))$('#f_country').value=c.country;
+  if(c.c1){$('#f_color1').value=c.c1;$('#f_color2').value=c.c2;$('#f_color3').value=c.c2}
+  if(c.league&&!fv('league'))$('#f_league').value=c.league;
+});
+$('#f_kit').addEventListener('input',()=>{if(/goal|^gk/i.test(fv('kit')))$('#f_gk').checked=true});
+$('#fPhotos').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){photos.splice(+b.dataset.rm,1);drawPhotos()}});
+$('#fPhotos').addEventListener('keydown',e=>{if(e.target.classList.contains('upl')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();$('#photoIn').click()}});
+async function shrink(file){
+  try{const bm=await createImageBitmap(file);const sc=Math.min(1,1600/Math.max(bm.width,bm.height));
+    const cv=document.createElement('canvas');cv.width=Math.round(bm.width*sc);cv.height=Math.round(bm.height*sc);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
+    return await new Promise(r=>cv.toBlob(b=>r(b||file),'image/jpeg',.86));}catch(e){return file}
+}
+$('#photoIn').addEventListener('change',async e=>{
+  const files=[...e.target.files];e.target.value='';if(!assets||!files.length)return;
+  $('#fSave').disabled=true;$('#fErr').hidden=false;$('#fErr').style.color='var(--mute)';
+  for(let i=0;i<files.length;i++){
+    $('#fErr').textContent=`Uploading photo ${i+1} of ${files.length}…`;
+    try{const r=await assets.upload(await shrink(files[i]));photos.push({id:r.id});newUploads.push(r.id);drawPhotos()}
+    catch(err){$('#fErr').style.color='';$('#fErr').textContent='A photo could not upload: '+(err&&err.message||'try again');$('#fSave').disabled=false;return}
+  }
+  $('#fErr').hidden=true;$('#fErr').style.color='';$('#fSave').disabled=false;
+});
+async function cancelForm(){
+  const keep=new Set(editId?((shirts.find(x=>x.id===editId)||{}).photos||[]).map(p=>p.id):[]);
+  $('#dForm').close();
+  if(assets)for(const id of newUploads)if(!keep.has(id))try{await assets.delete(id)}catch(e){}
+  newUploads=[];
+}
+$('#fCancel').onclick=cancelForm;$('#fClose').onclick=cancelForm;
+$('#dForm').addEventListener('cancel',e=>{e.preventDefault();cancelForm()});
+$('#form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const o=readForm();
+  if(!o.team){$('#fErr').textContent='Add the team name.';$('#fErr').hidden=false;$('#f_team').focus();return}
+  if(o.hyfeUrl&&!/^https:\/\//i.test(o.hyfeUrl)){$('#fErr').textContent='The Hyfe link should start with https://';$('#fErr').hidden=false;return}
+  if(!db)return;
+  const old=editId?shirts.find(x=>x.id===editId):null;
+  o.photos=photos;o.created=old&&old.created||Date.now();o.updated=Date.now();
+  $('#fSave').disabled=true;
+  try{
+    const ref=editId?db.collection('shirts').doc(editId):db.collection('shirts').doc();
+    await ref.set(o);
+    if(old&&assets){const now=new Set(photos.map(p=>p.id));for(const p of old.photos||[])if(!now.has(p.id))try{await assets.delete(p.id)}catch(e){}}
+    newUploads=[];$('#dForm').close();
+  }catch(err){$('#fErr').textContent=err&&err.code==='invalid_argument'?'Only the owner of this page can save shirts.':'Could not save: '+(err&&err.message||'try again');$('#fErr').hidden=false}
+  $('#fSave').disabled=false;
+});
+$('#addBtn').onclick=()=>openForm(null,route);
+
+/* ---------- export / import ---------- */
+function alertBox(msg){$('#eMsg').textContent=msg;$('#eMsg').hidden=false;$('#dExport').showModal()}
+$('#expBtn').onclick=()=>{$('#eMsg').hidden=true;$('#dExport').showModal()};
+$('#eNo').onclick=()=>$('#dExport').close();
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+async function save(filename,data){
+  if(!downloads){$('#eMsg').textContent='Downloads are not available in this view.';$('#eMsg').hidden=false;return}
+  try{await downloads.save({filename,data});$('#dExport').close()}catch(e){$('#eMsg').textContent='The download was cancelled or blocked.';$('#eMsg').hidden=false}
+}
+$('#eJson').onclick=()=>save(`shirt-collection-${today()}.json`,JSON.stringify(shirts.map(s=>({...s})),null,2));
+$('#eCsv').onclick=()=>{
+  const cols=FF.map(f=>f[0]);const q=v=>{v=v===true?'Yes':v===false?'':String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=[['id',...FF.map(f=>f[1]),'Photos'].map(q).join(',')].concat(shirts.map(s=>[s.id,...cols.map(k=>k==='category'?catName(s[k]):s[k]),(s.photos||[]).length].map(q).join(',')));
+  save(`shirt-collection-${today()}.csv`,rows.join('\n'));
+};
+$('#impBtn').onclick=()=>$('#impFile').click();
+$('#impFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f||!db)return;
+  let arr;try{arr=JSON.parse(await f.text());if(!Array.isArray(arr))throw 0}catch(x){alertBox('That file is not a shirt-collection JSON export.');return}
+  let n=0;
+  for(const r of arr){
+    if(!r||typeof r!=='object'||!r.team)continue;
+    const o={};FF.forEach(([k])=>{if(r[k]!==undefined)o[k]=r[k]});o.photos=Array.isArray(r.photos)?r.photos.filter(p=>p&&typeof p.id==='string'):[];o.created=r.created||Date.now();o.updated=Date.now();
+    const id=typeof r.id==='string'&&/^[\w\-.~:@+]{1,100}$/.test(r.id)?r.id:null;
+    try{await (id?db.collection('shirts').doc(id):db.collection('shirts').doc()).set(o);n++}catch(x){}
+  }
+  alertBox(`Imported ${n} shirt${n===1?'':'s'}.`);
+});
+
+addEventListener('claude:export',e=>e.detail.setRows('#grid',sorted(routeList()).map(s=>({Team:s.team||'',Season:s.season||'',Category:catName(s.category),Style:s.kit||'',League:s.league||'',GK:s.gk?'Yes':'',Country:s.country||'',Player:s.player||'',Number:s.number||'',Manufacturer:s.manufacturer||'',Condition:s.condition||'',Size:s.size||'',Hyfe:s.hyfe||'Not yet'}))));
+
+/* ---------- boot ---------- */
+function start(saved){
+  onHash();loadMap();
+  if(saved&&saved.form)setTimeout(()=>{},0);
+  (async()=>{
+    db=window.claude&&claude.use?await claude.use('db'):null;
+    if(!db){loaded=true;render();$('#vSub').textContent=window.claude?'Sign in to see the collection.':'This copy shows the layout only. Shirts are saved on the Claude page.';return}
+    assets=await claude.use('assets');downloads=await claude.use('downloads');
+    canEdit=!!assets;$('#addBtn').hidden=$('#impBtn').hidden=!canEdit;
+    const timer=setTimeout(()=>{if(!loaded){$('#vSub').textContent='The saved collection can\u2019t be reached yet. It will appear when the connection returns.'}},10000);
+    db.collection('shirts').onSnapshot(snap=>{
+      shirts=snap.docs.map(d=>({id:d.id,...d.data()}));
+      if(!snap.metadata.fromCache){loaded=true;clearTimeout(timer)}else if(shirts.length)loaded=true;
+      render();
+      if(saved&&saved.form&&loaded&&canEdit){const f=saved.form;saved=null;openForm(f.id||null,f.vals&&f.vals.category);fillForm(f.vals||{});photos=f.photos||[];drawPhotos()}
+    },err=>{clearTimeout(timer);loaded=true;$('#vSub').textContent='The collection could not load.';render()});
+  })();
+  window.claude?.hot?.snapshot?.(()=>({form:$('#dForm').open?{id:editId,vals:readForm(),photos}:null}));
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
