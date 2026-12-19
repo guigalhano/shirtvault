@@ -252,9 +252,10 @@ const CATS=[
   {id:'wanderers',name:'Santiago Wanderers',view:'timeline',sub:'Season by season, newest first.',c1:'#00843d',c2:'#ffffff',country:'Chile',league:'Primera División'},
   {id:'abreu',name:'Loco Abreu',view:'map',sub:'Shirts from Loco Abreu\u2019s clubs around the world.'},
   {id:'pioneers',name:'Club of Pioneers',view:'map',sub:'The oldest clubs of each country.'},
-  {id:'other',name:'Other clubs',view:'map',sub:'Every other club in the collection.'}
+  {id:'other',name:'Other clubs',view:'map',sub:'Every other club in the collection.'},
+  {id:'pendentes',name:'Pendentes',view:'map',sub:'Sem temporada ou clube identificado. Clique numa camisa para completar os dados.'}
 ];
-const REAL=CATS.filter(c=>c.id!=='all'&&c.id!=='gk');
+const REAL=CATS.filter(c=>c.id!=='all'&&c.id!=='gk'&&c.id!=='pendentes');
 const catName=id=>(CATS.find(c=>c.id===id)||{}).name||'';
 
 const F=[
@@ -320,7 +321,8 @@ const photoUrl=p=>STATIC?'img/'+encodeURIComponent(p.id)+'.jpg':'/_blob/'+encode
 
 /* ---------- derived ---------- */
 function seasonKey(s){const t=String(s||'');let m=t.match(/(\d{4})/);if(m)return +m[1];m=t.match(/^(\d{2})(\D|$)/);if(m){const y=+m[1];return y>40?1900+y:2000+y}return -1}
-function inRoute(s,r){return r==='all'?true:r==='gk'?!!s.gk:s.category===r}
+const isPending=s=>!String(s.season||'').trim()||/unknown/i.test(s.team||'')||!String(s.team||'').trim();
+function inRoute(s,r){return r==='all'?true:r==='gk'?!!s.gk:r==='pendentes'?isPending(s):s.category===r}
 function matches(s){
   const q=$('#q').value.trim().toLowerCase(),h=$('#fHyfe').value;
   if(h&&(s.hyfe||'Not yet')!==h)return false;
