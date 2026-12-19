@@ -14,12 +14,15 @@ Catálogo pessoal da minha coleção de camisas de futebol.
 O botão "Copy for Hyfe" copia os dados da camisa na ordem do formulário do Hyfe.
 
 ## Onde ficam os dados
-A versão que funciona é a página no Claude: lá as camisas e as fotos ficam salvas.
-Esta pasta guarda o código. Aberta fora do Claude (por exemplo no GitHub Pages), a página mostra o layout e o mapa, mas não salva nem carrega camisas.
-Para ter uma cópia dos dados, use **Export** na página (JSON ou CSV). O JSON pode ser carregado de volta com **Import**.
+- Esta pasta tem a página inteira: `shirts.json` (todas as camisas) e `img/` (as fotos, reduzidas para 1000 px).
+- Aberta fora do Claude (GitHub Pages, ou embutida na loja em garrinchashirts.com/pages/colecao-pessoal), a página só mostra a coleção; não dá para editar.
+- Para editar, use a versão no Claude. Depois de mudanças, gere de novo `shirts.json` e as fotos e publique aqui.
+- Site: https://guigalhano.github.io/shirtvault/minha-colecao/
 
 ## Arquivos
 - `index.html`: a página inteira (HTML, CSS e JavaScript, sem build).
+- `shirts.json`: as camisas (um objeto por camisa, com os campos do Hyfe e da página).
+- `img/`: fotos das camisas, com o id da foto como nome.
 - `countries.json`: geometria do mapa ([world-atlas](https://github.com/topojson/world-atlas) 50m, Natural Earth, domínio público).
 
 ## Rodar localmente

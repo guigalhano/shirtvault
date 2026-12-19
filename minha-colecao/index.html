@@ -299,7 +299,7 @@ let NAMES={};
 const mapName=c=>{if(!c)return null;const k=c.trim().toLowerCase();return ALIAS[k]||NAMES[k]||null};
 
 /* ---------- state ---------- */
-let shirts=[],loaded=false,db=null,assets=null,downloads=null,canEdit=false;
+let STATIC=false,shirts=[],loaded=false,db=null,assets=null,downloads=null,canEdit=false;
 let route='all',selCountry=null;
 const prefs=(()=>{try{return JSON.parse(localStorage.getItem('shirtPrefs')||'{}')}catch(e){return {}}})();
 $('#sort').value=prefs.sort||'team';
@@ -316,7 +316,7 @@ function shirtSvg(s){
   const num=esc(String(s.number||'').slice(0,3));
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 12 L42 8 Q50 15 58 8 L70 12 L72 35 L72 92 L28 92 L28 35 Z" fill="${a}" stroke="rgba(0,0,0,.25)" stroke-width="1"/><path d="${L}" fill="${b}" stroke="rgba(0,0,0,.25)"/><path d="${R}" fill="${b}" stroke="rgba(0,0,0,.25)"/><path d="M42 8 Q50 15 58 8" fill="none" stroke="${b}" stroke-width="3"/>${num?`<text x="50" y="66" text-anchor="middle" font-family="Barlow Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="28" fill="${c3}" stroke="rgba(0,0,0,.2)" stroke-width=".6">${num}</text>`:''}</svg>`;
 }
-const photoUrl=p=>'/_blob/'+encodeURIComponent(p.id);
+const photoUrl=p=>STATIC?'img/'+encodeURIComponent(p.id)+'.jpg':'/_blob/'+encodeURIComponent(p.id);
 
 /* ---------- derived ---------- */
 function seasonKey(s){const t=String(s||'');let m=t.match(/(\d{4})/);if(m)return +m[1];m=t.match(/^(\d{2})(\D|$)/);if(m){const y=+m[1];return y>40?1900+y:2000+y}return -1}
@@ -594,6 +594,7 @@ function start(saved){
   if(saved&&saved.form)setTimeout(()=>{},0);
   (async()=>{
     db=window.claude&&claude.use?await claude.use('db'):null;
+    if(!db&&!window.claude){try{const r=await fetch('shirts.json');if(!r.ok)throw 0;shirts=await r.json();STATIC=true;loaded=true;$('#expBtn').hidden=true;render();return}catch(e){}}
     if(!db){loaded=true;render();$('#vSub').textContent=window.claude?'Sign in to see the collection.':'This copy shows the layout only. Shirts are saved on the Claude page.';return}
     assets=await claude.use('assets');downloads=await claude.use('downloads');
     canEdit=!!assets;$('#addBtn').hidden=$('#impBtn').hidden=!canEdit;
