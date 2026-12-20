@@ -7195,5 +7195,89 @@
     "updated": "2026-12-19",
     "version": "",
     "id": "lote3-041"
+  },
+  {
+    "acquired": "",
+    "category": "wanderers",
+    "city": "",
+    "color1": "#0f6b4f",
+    "color2": "#2ee05a",
+    "color3": "#ffffff",
+    "condition": "",
+    "country": "Chile",
+    "created": 1797732681460,
+    "feature": "Short sleeve",
+    "gk": false,
+    "hyfe": "Not yet",
+    "hyfeUrl": "",
+    "kit": "Home",
+    "league": "Primera División",
+    "manufacturer": "Mitre",
+    "notes": "Visual & web verified (soychile.cl 2013): Mitre 2014 Home shirt with neon-lime accents, entel, TPS Puerto Valparaíso, back PF, ORMEÑO #8 and 'EL DECANO DEL FUTBOL CHILENO' on collar.",
+    "number": "8",
+    "patch": "",
+    "photos": [
+      {
+        "id": "2cb41f3a939667730983eabe3b579ea0"
+      },
+      {
+        "id": "14b877ffc8b7b7492a1f6c9f64bbc61b"
+      }
+    ],
+    "player": "Ormeño",
+    "price": "",
+    "season": "2014",
+    "signed": false,
+    "size": "",
+    "source": "",
+    "sponsor": "TPS Puerto Valparaíso",
+    "squad": "First team",
+    "team": "Santiago Wanderers",
+    "trading": "",
+    "updated": "2026-12-19",
+    "version": "",
+    "id": "lote3-042"
+  },
+  {
+    "acquired": "",
+    "category": "wanderers",
+    "city": "",
+    "color1": "#ffffff",
+    "color2": "#0f6b4f",
+    "color3": "#2d6a9f",
+    "condition": "",
+    "country": "Chile",
+    "created": 1797732681460,
+    "feature": "Short sleeve",
+    "gk": false,
+    "hyfe": "Not yet",
+    "hyfeUrl": "",
+    "kit": "Away",
+    "league": "Primera División",
+    "manufacturer": "Mitre",
+    "notes": "Visual & web verified (todosobrecamisetas.com 2014): Mitre 2015 Away shirt, white with thin horizontal green pinstripes, 1892 crest, entel, TPS Puerto Valparaíso, back PF, VIANA #12 and 'El orgullo de ser Porteño' on collar.",
+    "number": "12",
+    "patch": "",
+    "photos": [
+      {
+        "id": "b14c0fbb2cc0cea9bf19bdc2e1f96e38"
+      },
+      {
+        "id": "5ad5d34d79557faf58afc9bd6ad36237"
+      }
+    ],
+    "player": "Viana",
+    "price": "",
+    "season": "2015",
+    "signed": false,
+    "size": "",
+    "source": "",
+    "sponsor": "TPS Puerto Valparaíso",
+    "squad": "First team",
+    "team": "Santiago Wanderers",
+    "trading": "",
+    "updated": "2026-12-19",
+    "version": "",
+    "id": "lote3-043"
   }
 ]
