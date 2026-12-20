@@ -7279,5 +7279,47 @@
     "updated": "2026-12-19",
     "version": "",
     "id": "lote3-043"
+  },
+  {
+    "acquired": "",
+    "category": "other",
+    "city": "Andahuaylas",
+    "color1": "#5e3a7e",
+    "color2": "#f26b21",
+    "color3": "#f7e018",
+    "condition": "",
+    "country": "Peru",
+    "created": 1797733200462,
+    "feature": "Short sleeve",
+    "gk": false,
+    "hyfe": "Not yet",
+    "hyfeUrl": "",
+    "kit": "Home",
+    "league": "Liga 2",
+    "manufacturer": "Sporteam",
+    "notes": "Visual & web verified (clubjerseys.cl): Sporteam 2021 Home shirt for Cultural Santa Rosa (crest reads C.D.C. SANTA ROSA; club later renamed Club Deportivo Los Chankas - CYC). Front sponsor Pinturas Cykron, Gatorade on shoulders, back ArtColors #10 and Master Colors, CYC on collar.",
+    "number": "10",
+    "patch": "",
+    "photos": [
+      {
+        "id": "5925d3993bd74582a11a1274723d77f4"
+      },
+      {
+        "id": "f30b40f6c7b141449a1c30c8f10e432b"
+      }
+    ],
+    "player": "",
+    "price": "",
+    "season": "2021",
+    "signed": false,
+    "size": "XXL",
+    "source": "",
+    "sponsor": "Pinturas Cykron",
+    "squad": "First team",
+    "team": "Cultural Santa Rosa",
+    "trading": "",
+    "updated": "2026-12-19",
+    "version": "",
+    "id": "lote3-044"
   }
 ]
