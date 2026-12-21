@@ -8287,5 +8287,131 @@
     "updated": "2026-12-20",
     "version": "",
     "id": "lote3-067"
+  },
+  {
+    "acquired": "",
+    "category": "national",
+    "city": "",
+    "color1": "#74acdf",
+    "color2": "#ffffff",
+    "color3": "#d4af37",
+    "condition": "",
+    "country": "Argentina",
+    "created": 1797817959741,
+    "feature": "Short sleeve",
+    "gk": false,
+    "hyfe": "Not yet",
+    "hyfeUrl": "",
+    "kit": "Special",
+    "league": "",
+    "manufacturer": "Adidas",
+    "notes": "Visual & web verified (adidas.cl JL9550 / SoccerBible Nov 2024): Adidas Originals 50th Anniversary (1974-2024) special edition jersey, gold Trefoil & retro AFA crest, 50 AÑOS 1974-2024 inside collar. New with tag.",
+    "number": "",
+    "patch": "",
+    "photos": [
+      {
+        "id": "6043728389b79d11e52caf8f563fe9c3"
+      },
+      {
+        "id": "83a74d5c6af73238aa5132518de97f0e"
+      }
+    ],
+    "player": "",
+    "price": "",
+    "season": "2024",
+    "signed": false,
+    "size": "2XL",
+    "source": "",
+    "sponsor": "",
+    "squad": "First team",
+    "team": "Argentina",
+    "trading": "",
+    "updated": "2026-12-20",
+    "version": "50th Anniversary",
+    "id": "lote3-068"
+  },
+  {
+    "acquired": "",
+    "category": "other",
+    "city": "Glasgow",
+    "color1": "#1c56d9",
+    "color2": "#f48a26",
+    "color3": "#2ea44f",
+    "condition": "",
+    "country": "Scotland",
+    "created": 1797817959741,
+    "feature": "Short sleeve",
+    "gk": false,
+    "hyfe": "Not yet",
+    "hyfeUrl": "",
+    "kit": "Away",
+    "league": "Scottish League Two",
+    "manufacturer": "Admiral",
+    "notes": "Visual & web verified (Footy Headlines Oct 2020 / The Kitman): Admiral 2020/21 Away '#MostHistoricKit' featuring 4,000+ colored dots representing every league win (green), draw (orange) and loss (red) since 1900, IRN-BRU sponsor.",
+    "number": "",
+    "patch": "",
+    "photos": [
+      {
+        "id": "c91737aaa9a04263fc653655bf4d2ec4"
+      },
+      {
+        "id": "4ea8bce34c404da9cf674a4d5c33e508"
+      }
+    ],
+    "player": "",
+    "price": "",
+    "season": "2020/21",
+    "signed": false,
+    "size": "",
+    "source": "",
+    "sponsor": "IRN-BRU",
+    "squad": "First team",
+    "team": "Queen's Park",
+    "trading": "",
+    "updated": "2026-12-20",
+    "version": "",
+    "id": "lote3-069"
+  },
+  {
+    "acquired": "",
+    "category": "other",
+    "city": "Quillota",
+    "color1": "#f7e018",
+    "color2": "#0a1026",
+    "color3": "#e31b23",
+    "condition": "",
+    "country": "Chile",
+    "created": 1797817959741,
+    "feature": "Short sleeve",
+    "gk": false,
+    "hyfe": "Not yet",
+    "hyfeUrl": "",
+    "kit": "Home",
+    "league": "Primera División",
+    "manufacturer": "Luanvi",
+    "notes": "Visual & web verified (Wikipedia San Luis de Quillota / Luanvi era prior to Capelli 2017): yellow/navy Home shirt, PF front sponsor, entel shoulders, BarAmor chest, Palta Hass back/sleeves, 1919 crest back neck, RIVAS #9.",
+    "number": "9",
+    "patch": "",
+    "photos": [
+      {
+        "id": "60645c7b83219afda832556938ab93bd"
+      },
+      {
+        "id": "dc611147a4a891891809e0c5b5d58c95"
+      }
+    ],
+    "player": "Rivas",
+    "price": "",
+    "season": "2015/16",
+    "signed": false,
+    "size": "",
+    "source": "",
+    "sponsor": "PF",
+    "squad": "First team",
+    "team": "San Luis de Quillota",
+    "trading": "",
+    "updated": "2026-12-20",
+    "version": "",
+    "id": "lote3-070"
   }
 ]
